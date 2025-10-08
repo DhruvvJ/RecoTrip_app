@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ImageBackground, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity } from 'react-native';
 import { styles } from '../styles/SignupStyles';
 
 export default function SignupScreen() {
@@ -36,30 +36,37 @@ export default function SignupScreen() {
       return;
     }
     Alert.alert('Success', 'Signup successful');
-    router.push('/');
+    router.push('/screens/LoginScreen');
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.select({ ios: 'padding', android: undefined })}
-      style={styles.container}
+    <ImageBackground
+      source={require('../../assets/images/backgroundimage.png')} // Place your image in assets/images folder
+      style={styles.backgroundImage}
+      resizeMode="cover"
     >
-      <View style={styles.box}>
+      <KeyboardAvoidingView
+        behavior={Platform.select({ ios: 'padding', android: undefined })}
+        style={styles.container}
+      >
         <Text style={styles.title}>Sign Up</Text>
-
-        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#fff" value={fullName} onChangeText={setFullName} />
-        <TextInput style={styles.input} placeholder="Username" placeholderTextColor="#fff" value={username} onChangeText={setUsername} />
-        <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#fff" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-        <TextInput style={styles.input} placeholder="Phone Number" placeholderTextColor="#fff" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-        <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#fff" value={password} onChangeText={setPassword} secureTextEntry />
-        <TextInput style={styles.input} placeholder="Confirm Password" placeholderTextColor="#fff" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry />
+        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#111" value={fullName} onChangeText={setFullName} />
+        <TextInput style={styles.input} placeholder="Username" placeholderTextColor="#111" value={username} onChangeText={setUsername} />
+        <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#111" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+        <TextInput style={styles.input} placeholder="Phone Number" placeholderTextColor="#111" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+        <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#111" value={password} onChangeText={setPassword} secureTextEntry />
+        <TextInput style={styles.input} placeholder="Confirm Password" placeholderTextColor="#111" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry />
 
         <TouchableOpacity style={styles.button} onPress={handleSignup}>
           <Text style={styles.buttonText}>Sign Up</Text>
         </TouchableOpacity>
-      </View>
 
-      <Text style={styles.bottomLink}>Connect to RecoTrip app</Text>
-    </KeyboardAvoidingView>
+        <TouchableOpacity onPress={() => router.push('/screens/LoginScreen')}>
+          <Text style={styles.loginLink}>Already registered? Login</Text>
+        </TouchableOpacity>
+
+        <Text style={styles.bottomLink}>Connect to RecoTrip app</Text>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   );
 }

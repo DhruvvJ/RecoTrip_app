@@ -1,10 +1,12 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, ImageBackground, KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity } from 'react-native';
 import { styles } from '../styles/LoginStyles';
+import TravelAnimationScreen from './TravelAnimationScreen';
 
 export default function LoginScreen() {
   const router = useRouter();
+  const [showAnimation, setShowAnimation] = useState(false);
   const [usernameOrEmail, setUsernameOrEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -13,21 +15,28 @@ export default function LoginScreen() {
       Alert.alert('Error', 'Please fill all fields');
       return;
     }
-    Alert.alert('Success', 'Login successful');
-    router.push('/');
+    setShowAnimation(true);
   };
 
+  if (showAnimation) {
+    return <TravelAnimationScreen onAnimationFinish={() => router.push('/screens/HomeScreen')} />;
+  }
+
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.select({ ios: 'padding', android: undefined })}
-      style={styles.container}
+    <ImageBackground
+      source={require('../../assets/images/backgroundimage.png')}
+      style={styles.backgroundImage}
+      resizeMode="cover"
     >
-      <View style={styles.box}>
+      <KeyboardAvoidingView
+        behavior={Platform.select({ ios: 'padding', android: undefined })}
+        style={styles.container}
+      >
         <Text style={styles.title}>Login</Text>
         <TextInput
           style={styles.input}
           placeholder="Username or Email"
-          placeholderTextColor="#fff"
+          placeholderTextColor="#111"
           value={usernameOrEmail}
           onChangeText={setUsernameOrEmail}
           autoCapitalize="none"
@@ -35,7 +44,7 @@ export default function LoginScreen() {
         <TextInput
           style={styles.input}
           placeholder="Password"
-          placeholderTextColor="#fff"
+          placeholderTextColor="#111"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
@@ -43,8 +52,8 @@ export default function LoginScreen() {
         <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
         </TouchableOpacity>
-      </View>
-      <Text style={styles.bottomLink}>Connect to RecoTrip app</Text>
-    </KeyboardAvoidingView>
+        <Text style={styles.bottomLink}>Connect to RecoTrip app</Text>
+      </KeyboardAvoidingView>
+    </ImageBackground>
   );
 }
