@@ -1,8 +1,17 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, ImageBackground, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  ImageBackground,
+  Modal,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 import { styles } from '../styles/HomeStyles';
 
-const username = "Explorer"; // Dynamic username later
+const username = "Explorer";
 
 const navTabs = [
   { icon: "⌂", label: "Home", active: true },
@@ -12,8 +21,31 @@ const navTabs = [
   { icon: "⏣", label: "Settings" },
 ];
 
+function HomeButton({ label, description, icon, image }) {
+  return (
+    <TouchableOpacity style={styles.buttonContainer}>
+      <ImageBackground
+        source={image}
+        style={styles.buttonImage}
+        imageStyle={{ borderRadius: 20, opacity: 0.18 }}
+      >
+        <View style={styles.buttonContent}>
+          <Text style={styles.buttonIcon}>{icon}</Text>
+          <View style={{ marginLeft: 12 }}>
+            <Text style={styles.buttonLabel}>{label}</Text>
+            {description && (
+              <Text style={styles.buttonDescription}>{description}</Text>
+            )}
+          </View>
+        </View>
+      </ImageBackground>
+    </TouchableOpacity>
+  );
+}
+
 export default function HomeScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  const [showLocationModal, setShowLocationModal] = useState(false);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -23,34 +55,61 @@ export default function HomeScreen() {
     }).start();
   }, []);
 
+  useEffect(() => {
+    const checkLocationPrompt = async () => {
+      const value = await AsyncStorage.getItem('locationPromptShown');
+      if (!value) {
+        setShowLocationModal(true);
+      }
+    };
+    checkLocationPrompt();
+  }, []);
+
+  const handleAllowLocation = async () => {
+    setShowLocationModal(false);
+    await AsyncStorage.setItem('locationPromptShown', 'true');
+    // Location permission logic here
+  };
+
+  const handleDenyLocation = async () => {
+    setShowLocationModal(false);
+    await AsyncStorage.setItem('locationPromptShown', 'true');
+    // Optionally show info
+  };
+
   return (
     <ImageBackground
-      source={require('../../assets/images/Dashbg2.png')}
+      source={require('../../assets/images/blackbg.png')}
       style={styles.backgroundImage}
       resizeMode="cover"
     >
       <View style={styles.safeArea}>
         <View style={styles.topBar}>
-          <Text style={styles.recoTripName}>RecoTrip</Text>
+          <Text style={styles.recoTripName}>RecoTrip ᯓ ✈︎</Text>
+          <Text style={styles.lovelyDescription}>Helps you find amazing destinations.</Text>
         </View>
         <Animated.Text style={[styles.helloText, { opacity: fadeAnim }]}>
-          Hello! {username} !
+          Hello! {username}
         </Animated.Text>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-          <TouchableOpacity style={styles.selectTripButton}>
-            <Text style={styles.selectTripButtonText}>Select your next Trip</Text>
-            <Text style={styles.selectTripButtonDescription}>
-              Discover and plan your new adventure!
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.bookingsButton}>
-            <Text style={styles.bookingsButtonText}>Bookings</Text>
-          </TouchableOpacity>
-          <View style={styles.descriptionWrap}>
-            <Text style={styles.lovelyDescription}>
-              RecoTrip helps you find amazing destinations, save your favourites, share inspiring stories, and handle bookings smoothly. Start your next journey with us!
-            </Text>
-          </View>
+          <HomeButton
+            label="Select your next Trip"
+            description="Your Recommendations!"
+            icon="ᨒ"
+            image={require('../../assets/images/selectTripbg.jpg')}
+          />
+          <HomeButton
+            label="Bookings"
+            description={null}
+            icon="𝄜"
+            image={require('../../assets/images/bookingsbg.jpg')}
+          />
+          <HomeButton
+            label="Find nearby attractions"
+            description={null}
+            icon="⚲"
+            image={require('../../assets/images/attractionsbg.jpg')}
+          />
         </ScrollView>
         <View style={styles.navBar}>
           {navTabs.map((tab, idx) => (
@@ -62,6 +121,27 @@ export default function HomeScreen() {
             </TouchableOpacity>
           ))}
         </View>
+
+        {/* Location Modal */}
+        <Modal visible={showLocationModal} transparent animationType="fade">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <Text style={styles.modalTitle}>Allow Location Access</Text>
+              <Text style={styles.modalDescription}>
+                RecoTrip requests location access to suggest trips near you. Your information stays private and secure.
+              </Text>
+              <View style={styles.modalButtonRow}>
+                <TouchableOpacity style={styles.allowButton} onPress={handleAllowLocation}>
+                  <Text style={styles.allowButtonText}>Allow</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.denyButton} onPress={handleDenyLocation}>
+                  <Text style={styles.denyButtonText}>Not Now</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
       </View>
     </ImageBackground>
   );

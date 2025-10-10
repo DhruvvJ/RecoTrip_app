@@ -6,10 +6,8 @@ import { styles } from '../styles/SignupStyles';
 export default function SignupScreen() {
   const router = useRouter();
 
-  const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -19,7 +17,7 @@ export default function SignupScreen() {
   };
 
   const handleSignup = () => {
-    if (!fullName.trim() || !username.trim() || !email.trim() || !phone.trim() || !password || !confirmPassword) {
+    if (!username.trim() || !email.trim() || !password || !confirmPassword) {
       Alert.alert('Error', 'Please fill all fields');
       return;
     }
@@ -50,10 +48,8 @@ export default function SignupScreen() {
         style={styles.container}
       >
         <Text style={styles.title}>Sign Up</Text>
-        <TextInput style={styles.input} placeholder="Full Name" placeholderTextColor="#111" value={fullName} onChangeText={setFullName} />
         <TextInput style={styles.input} placeholder="Username" placeholderTextColor="#111" value={username} onChangeText={setUsername} />
         <TextInput style={styles.input} placeholder="Email" placeholderTextColor="#111" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
-        <TextInput style={styles.input} placeholder="Phone Number" placeholderTextColor="#111" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
         <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#111" value={password} onChangeText={setPassword} secureTextEntry />
         <TextInput style={styles.input} placeholder="Confirm Password" placeholderTextColor="#111" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry />
 
